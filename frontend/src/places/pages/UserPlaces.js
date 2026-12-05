@@ -10,7 +10,6 @@ import LoadingSpinner from '../../shared/components/UIElements/LoadingSpinner';
 const UserPlaces = () => {
   const [loadedPlaces, setLoadedPlaces] = useState();
   const { isLoading, error, sendRequest, clearError } = useHttpClient()
-
   const userId = useParams().userId;
 
   useEffect(() => {
@@ -25,6 +24,15 @@ const UserPlaces = () => {
     };
     fetchPlaces();
   }, [sendRequest, userId]);
+
+  
+
+  const placeDeleteHandler = (deletedPlaceId) => {
+    setLoadedPlaces(prevPlaces => 
+      prevPlaces.filter(place => place.id !== deletedPlaceId)
+    )
+  }  
+
   return (
     <>
       <ErrorModal error={error} onClear={clearError} />
@@ -36,7 +44,7 @@ const UserPlaces = () => {
         )
       }
       {
-        !isLoading && loadedPlaces && <PlaceList items={loadedPlaces} />
+        !isLoading && loadedPlaces && <PlaceList items={loadedPlaces} onDeletePlace={placeDeleteHandler} />
       }
     </>
   )

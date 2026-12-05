@@ -148,36 +148,96 @@ const updatePlace = async (req, res, next) => {
     res.status(200).json({ place: place.toObject({ getters: true }) });
 };
 
+// const deletePlace = async (req, res, next) => {
+//     const placeId = req.params.pid;
+    
+//     let place;
+//     try {
+//         place = await Place.findById(placeId).populate('creator');
+//     } catch (err) {
+//         const error = new HttpError("Something went wrong, could not delete place. 1", 500);
+//         return next(error);
+//     }
+
+//     if (!place) {
+//         const error = new HttpError('Could not find place for this id.', 404);
+//         return next(error);
+//     }
+
+//     try {
+//         const sess = await mongoose.startSession();
+//         sess.startTransaction();
+//         await place.deleteOne({ session: sess });
+//         place.creator.places.pull(place);
+//         await place.creator.save({ session: sess });
+//     }
+//     catch (err) {
+//         const error = new HttpError("Something went wrong, could not delete place 2", 500);
+//         return next(error);
+//     }
+    
+//     res.status(200).json({ message: 'Deleted place' });
+// };
+
+
 const deletePlace = async (req, res, next) => {
     const placeId = req.params.pid;
-    
+
     let place;
+
     try {
         place = await Place.findById(placeId).populate('creator');
     } catch (err) {
-        const error = new HttpError("Something went wrong, could not delete place. 1", 500);
-        return next(error);
+        return next(
+            new HttpError(
+                'Something went wrong, could not delete place.',
+                500
+            )
+        );
     }
 
     if (!place) {
-        const error = new HttpError('Could not find place for this id.', 404);
-        return next(error);
+        return next(
+            new HttpError('Could not find place for this id.', 404)
+        );
     }
 
+    let sess;
+
     try {
-        const sess = await mongoose.startSession();
+        sess = await mongoose.startSession();
         sess.startTransaction();
+
         await place.deleteOne({ session: sess });
+
         place.creator.places.pull(place);
+
         await place.creator.save({ session: sess });
+
+        await sess.commitTransaction();
+
+    } catch (err) {
+        if (sess) {
+            await sess.abortTransaction();
+        }
+
+        return next(
+            new HttpError(
+                'Something went wrong, could not delete place.',
+                500
+            )
+        );
+    } finally {
+        if (sess) {
+            sess.endSession();
+        }
     }
-    catch (err) {
-        const error = new HttpError("Something went wrong, could not delete place 2", 500);
-        return next(error);
-    }
-    
-    res.status(200).json({ message: 'Deleted place' });
+
+    res.status(200).json({
+        message: 'Deleted place'
+    });
 };
+
 
 exports.getPlaceById = getPlaceById;
 exports.getPlacesByUserId = getPlacesByUserId;
