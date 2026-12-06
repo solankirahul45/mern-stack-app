@@ -80,7 +80,7 @@ const createPlace = async (req, res, next) => {
         description,
         address,
         location: coordinates,
-        image: 'https://upload.wikimedia.org/wikipedia/commons/7/7d/Empire_State_Building_and_WTC.png',
+        image: req.file.path,
         creator
     });
 
