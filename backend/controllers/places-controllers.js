@@ -3,6 +3,7 @@ const dns = require("dns");
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 //const { v4: uuid } = require('uuid');
+const fs = require('fs');
 const { validationResult } = require('express-validator')
 
 const HttpError = require('../models/http-error');
@@ -202,6 +203,8 @@ const deletePlace = async (req, res, next) => {
         );
     }
 
+    const imagePath = place.image;
+
     let sess;
 
     try {
@@ -232,6 +235,10 @@ const deletePlace = async (req, res, next) => {
             sess.endSession();
         }
     }
+
+    fs.unlink(imagePath, err => {
+        console.log(err);
+    })
 
     res.status(200).json({
         message: 'Deleted place'
