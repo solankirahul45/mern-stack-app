@@ -2,7 +2,7 @@ const dns = require("dns");
 
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
-const { v7: uuidv7 } = require('uuid');
+//const { v4: uuid } = require('uuid');
 const { validationResult } = require('express-validator');
 
 const HttpError = require('../models/http-error');
@@ -48,7 +48,7 @@ const signup = async (req, res, next) => {
         name,
         email,
         password,
-        image: 'https://live.staticflicker.com/7631/26849088292_36fc52ee90_b.jpg',
+        image: req.file.path,
         places: []
     });
 
@@ -56,6 +56,10 @@ const signup = async (req, res, next) => {
         await createdUser.save();
     }
     catch (err) {
+        console.error('========== SIGNUP ERROR ==========');
+        console.error(err);
+        console.error(err.stack);
+        console.error('==================================');
         const error = new HttpError('Signing up failed, plese try again', 500);
         return next(error);
     }

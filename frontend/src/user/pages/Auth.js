@@ -42,7 +42,7 @@ const Auth = () => {
         {
           ...formState.inputs,
           name: undefined,
-          Image: undefined
+          image: undefined
         },
         formState.inputs.email.isValid && formState.inputs.password.isValid
       );
@@ -88,7 +88,7 @@ const Auth = () => {
     }
     else {
       try {
-        const formData = new formData();
+        const formData = new FormData();
         formData.append('email', formState.inputs.email.value);
         formData.append('name', formState.inputs.name.value);
         formData.append('password', formState.inputs.password.value);
@@ -130,7 +130,7 @@ const Auth = () => {
           )}
 
           {
-            !isLoading && <ImageUpload center id="image" onInput={inputHandler} />
+            !isLoginMode && !isLoading && <ImageUpload center id="image" onInput={inputHandler} errorText="Please provide an image." />
           }
 
           <Input

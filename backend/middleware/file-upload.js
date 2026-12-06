@@ -1,10 +1,10 @@
 const multer = require('multer');
-const { v7: uuidv7 } = require('uuid');
+const { v4: uuid } = require('uuid');
 
 const MIME_TYPE_MAP = {
     'image/png': 'png',
     'image/jpeg': 'jpeg',
-    'image/jpg': 'png',
+    'image/jpg': 'jpg',
 };
 
 const fileUpload = multer({

@@ -12,6 +12,7 @@ const ImageUpload = props => {
 
     useEffect(() => {
         if (!file) {
+            setPreviewUrl(null); //AI generation added
             return;
         }
         const fileReader = new FileReader();
@@ -19,13 +20,18 @@ const ImageUpload = props => {
             setPreviewUrl(fileReader.result);
         };
         fileReader.readAsDataURL(file);
+
+        //AI generation added
+        return () => {
+            fileReader.abort();
+        };
     }, [file]);
 
-    const pickedhandler = event => {
+    const pickedHandler = event => {
         let pickedFile;
         let fileIsValid = isValid;
         if(event.target.files && event.target.files.length === 1) {
-            pickedFile = event.target.files[0];
+            pickedFile = event.target.files?.[0];
             setFile(pickedFile);
             setIsValid(true);
             fileIsValid = true;
@@ -33,7 +39,7 @@ const ImageUpload = props => {
             setIsValid(false);
             fileIsValid = false;
         }
-        props.onInput(props.id, pickedFile, isValid)
+        props.onInput(props.id, pickedFile, fileIsValid)
     };
 
     const pickImageHandler = () => {
@@ -48,7 +54,7 @@ const ImageUpload = props => {
                 style={{display: 'none'}} 
                 type="file"
                 accept=".jpg,.png,.jpeg"   
-                onChange={pickedhandler}
+                onChange={pickedHandler}
             />
             <div className={`image-upload ${props.center && 'center'}`}>
                 <div className="image-upload__preview">
