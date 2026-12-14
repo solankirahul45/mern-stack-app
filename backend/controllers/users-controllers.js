@@ -25,7 +25,7 @@ const getUsers = async (req, res, next) => {
 const signup = async (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        return next(HttpError('Invalid inputs passed, please check your data', 422))
+        return next(new HttpError('Invalid inputs passed, please check your data', 422))
     }
 
     const { name, email, password } = req.body;
@@ -35,7 +35,7 @@ const signup = async (req, res, next) => {
         existingUser = await User.findOne({ email: email })
     }
     catch (err) {
-        const error = HttpError('Signing up failed, please try again later', 500);
+        const error = new HttpError('Signing up failed, please try again later', 500);
         return next(error);
     }
 
@@ -76,7 +76,7 @@ const login = async (req, res, next) => {
         existingUser = await User.findOne({ email: email })
     }
     catch (err) {
-        const error = HttpError('Login in failed, please try again later', 500);
+        const error = new HttpError('Login in failed, please try again later', 500);
         return next(error);
     }
 
