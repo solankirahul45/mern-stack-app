@@ -4,8 +4,8 @@ dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 //const { v4: uuid } = require('uuid');
 const { validationResult } = require('express-validator');
-const bcrypt = require('bcryptjs');
-const jwt = require(jsonwebtoken);
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
 const HttpError = require('../models/http-error');
 const User = require('../models/user');
